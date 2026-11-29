@@ -13,10 +13,15 @@ export const metadata = {
 
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { id } = await params;
+  // The list's page/filters, passed along so the back arrow returns to the same place.
+  const { from } = await searchParams;
+  const backHref = from && from.length <= 300 && /^[\w=&%.+:-]+$/.test(from) ? `/admin/orders?${from}` : "/admin/orders";
   const order = await getOrderById(id);
 
   if (!order) {
@@ -36,7 +41,7 @@ export default async function OrderDetailPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/admin/orders" className="text-gray-500 hover:text-black">
+          <Link href={backHref} className="text-gray-500 hover:text-black">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">

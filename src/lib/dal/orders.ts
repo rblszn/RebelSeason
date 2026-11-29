@@ -25,14 +25,42 @@ export interface GetOrdersOptions {
   channel?: OrderChannel;
   /** Matches order number, customer name/email/phone or Razorpay payment/order id. */
   search?: string;
+  /** One of ORDER_STATUS_FILTERS (e.g. "CONFIRMED", "awaiting", "abandoned"). */
+  statusFilter?: string;
+  /** Orders placed from this moment (inclusive). */
+  from?: Date;
+  /** Orders placed up to this moment (inclusive). */
+  to?: Date;
   orderBy?: Prisma.OrderOrderByWithRelationInput;
 }
 
+// A website order that was started but never paid for and then closed.
+const ABANDONED: Prisma.OrderWhereInput = {
+  status: "CANCELLED",
+  channel: "ONLINE",
+  OR: [{ payment: { is: null } }, { payment: { status: { in: ["UNPAID", "FAILED"] } } }],
+};
+
+/** The status choices offered in the admin Orders filter, and what each one matches. */
+export const ORDER_STATUS_FILTERS: { value: string; label: string; where: Prisma.OrderWhereInput }[] = [
+  { value: "awaiting", label: "Awaiting payment", where: { status: "PENDING", NOT: { payment: { status: "FAILED" } } } },
+  { value: "failed", label: "Payment failed", where: { status: "PENDING", payment: { status: "FAILED" } } },
+  { value: "CONFIRMED", label: "Confirmed", where: { status: "CONFIRMED" } },
+  { value: "PROCESSING", label: "Processing", where: { status: "PROCESSING" } },
+  { value: "SHIPPED", label: "Shipped", where: { status: "SHIPPED" } },
+  { value: "DELIVERED", label: "Delivered", where: { status: "DELIVERED" } },
+  { value: "CANCELLED", label: "Cancelled", where: { status: "CANCELLED", NOT: ABANDONED } },
+  { value: "abandoned", label: "Abandoned (never paid)", where: ABANDONED },
+];
+
 function orderWhere(options?: GetOrdersOptions): Prisma.OrderWhereInput {
-  const { status, customerId, channel } = options || {};
+  const { status, customerId, channel, from, to } = options || {};
   const search = options?.search?.trim();
+  const statusWhere = ORDER_STATUS_FILTERS.find((f) => f.value === options?.statusFilter)?.where;
   return {
     ...(status ? { status } : {}),
+    ...(statusWhere ? { AND: [statusWhere] } : {}),
+    ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
     ...(customerId ? { customerId } : {}),
     ...(channel ? { channel } : {}),
     ...(search
