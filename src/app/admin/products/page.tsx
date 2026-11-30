@@ -5,6 +5,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import Image from "next/image";
 import { ProductActions } from "./ProductActions";
 import { dropStatus, formatDropDateTime } from "@/lib/drop";
+import { ClickableRow } from "@/components/ui/ClickableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +56,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               </tr>
             ) : (
               products.map((product) => (
-                <tr key={product.id} className="relative border-b border-gray-200 hover:bg-gray-50">
+                <ClickableRow key={product.id} className="border-b border-gray-200 hover:bg-gray-50">
                   <td className="p-4">
                     {product.images?.[0] ? (
                       <Image
@@ -72,7 +73,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     )}
                   </td>
                   <td className="p-4 font-medium text-gray-800">
-                    <Link href={`/admin/products/${product.id}`} className="after:absolute after:inset-0 after:content-['']">
+                    <Link href={`/admin/products/${product.id}`} data-row-link className="hover:underline">
                       {product.name}
                     </Link>
                   </td>
@@ -114,10 +115,10 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                       return <span className="text-xs text-gray-400">Live</span>;
                     })()}
                   </td>
-                  <td className="relative z-10 p-4">
+                  <td className="p-4">
                     <ProductActions productId={product.id} />
                   </td>
-                </tr>
+                </ClickableRow>
               ))
             )}
           </tbody>

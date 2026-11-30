@@ -3,6 +3,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import Link from "next/link";
 import { closeAbandonedOrders } from "@/lib/abandoned-orders";
 import { paymentIssue } from "@/lib/order-status";
+import { ClickableRow } from "@/components/ui/ClickableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -176,9 +177,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
               {orders.map((order) => (
-                <tr key={order.id} className="relative hover:bg-gray-50">
+                <ClickableRow key={order.id} className="hover:bg-gray-50">
                   <td className="whitespace-nowrap px-6 py-4">
-                    <Link href={`/admin/orders/${order.id}${currentQuery ? `?from=${encodeURIComponent(currentQuery)}` : ""}`} className="font-mono text-sm font-medium text-gray-900 hover:underline after:absolute after:inset-0 after:content-['']">
+                    <Link href={`/admin/orders/${order.id}${currentQuery ? `?from=${encodeURIComponent(currentQuery)}` : ""}`} className="font-mono text-sm font-medium text-gray-900 hover:underline" data-row-link>
                       {order.orderNumber}
                     </Link>
                     {order.channel === "POS" && (
@@ -217,7 +218,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                       View
                     </Link>
                   </td>
-                </tr>
+                </ClickableRow>
               ))}
             </tbody>
           </table>
