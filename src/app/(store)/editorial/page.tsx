@@ -91,7 +91,7 @@ export default function EditorialPage() {
               asChild 
               className="mt-10 rounded-none bg-foreground text-background hover:bg-foreground/90 tracking-[0.2em] text-[10px] font-bold uppercase px-8 h-12"
             >
-              <Link href="/products">Shop Her Favorites</Link>
+              <Link prefetch={false} href="/products">Shop Her Favorites</Link>
             </Button>
           </div>
         </div>

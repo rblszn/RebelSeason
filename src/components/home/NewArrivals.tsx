@@ -40,7 +40,7 @@ export function NewArrivals() {
               asChild 
               className="rounded-md bg-foreground text-background hover:bg-foreground/85 text-[13px] font-medium px-8 h-12 tracking-wide"
             >
-              <Link href="/categories/new-arrivals">Shop now</Link>
+              <Link prefetch={false} href="/categories/new-arrivals">Shop now</Link>
             </Button>
           </div>
 

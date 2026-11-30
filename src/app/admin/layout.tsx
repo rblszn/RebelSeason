@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ToastProvider } from "@/components/ui/toast";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 
 export const metadata: Metadata = {
   title: {
@@ -17,6 +18,7 @@ export default function AdminLayout({
 }) {
   return (
     <ToastProvider>
+      <NavigationProgress />
       <AdminShell>{children}</AdminShell>
     </ToastProvider>
   );

@@ -176,9 +176,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
               {orders.map((order) => (
-                <tr key={order.id}>
+                <tr key={order.id} className="relative hover:bg-gray-50">
                   <td className="whitespace-nowrap px-6 py-4">
-                    <Link href={`/admin/orders/${order.id}${currentQuery ? `?from=${encodeURIComponent(currentQuery)}` : ""}`} className="font-mono text-sm font-medium text-gray-900 hover:underline">
+                    <Link href={`/admin/orders/${order.id}${currentQuery ? `?from=${encodeURIComponent(currentQuery)}` : ""}`} className="font-mono text-sm font-medium text-gray-900 hover:underline after:absolute after:inset-0 after:content-['']">
                       {order.orderNumber}
                     </Link>
                     {order.channel === "POS" && (

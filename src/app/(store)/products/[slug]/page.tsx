@@ -5,18 +5,26 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductClient } from "@/components/store/ProductClient";
 import { ProductGallery } from "@/components/store/ProductGallery";
-import { getProductDetail } from "@/lib/dal/catalog";
+import { getLiveProductSlugs, getProductDetail } from "@/lib/dal/catalog";
 import { cldImage } from "@/lib/images";
 import { compareSizes, getTypeConfig, isProductType } from "@/lib/catalog-config";
 import { siteConfig } from "@/lib/site-config";
 import { isLive } from "@/lib/drop";
 
-// Rendered on first visit, then refreshed at most once a minute so a product scheduled for the
-// daily drop is reachable right after its release time.
+// Live products are built ahead of time, so opening one is instant instead of waiting for the
+// server and database on the first visit. Pages are refreshed at most once a minute, so a product
+// scheduled for the daily drop is reachable right after its release time. A product added later
+// is built on its first visit and then cached the same way.
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  return [];
+  try {
+    return (await getLiveProductSlugs()).map((slug) => ({ slug }));
+  } catch (error) {
+    // If the database can't be reached while building, fall back to building pages on first visit.
+    console.error("generateStaticParams: could not list products", error);
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -101,15 +109,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <nav className="flex text-[11px] font-medium tracking-[0.1em] uppercase text-muted-foreground mb-10">
         <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
         <ChevronRight className="w-3 h-3 mx-3 mt-[1px]" />
-        <Link href="/products" className="hover:text-foreground transition-colors">Shop</Link>
+        <Link prefetch={false} href="/products" className="hover:text-foreground transition-colors">Shop</Link>
         <ChevronRight className="w-3 h-3 mx-3 mt-[1px]" />
         {department && (
           <>
-            <Link href={`/categories/${department.slug}`} className="hover:text-foreground transition-colors">{department.name}</Link>
+            <Link prefetch={false} href={`/categories/${department.slug}`} className="hover:text-foreground transition-colors">{department.name}</Link>
             <ChevronRight className="w-3 h-3 mx-3 mt-[1px]" />
           </>
         )}
-        <Link href={`/categories/${product.category.slug}`} className="hover:text-foreground transition-colors">{product.category.name}</Link>
+        <Link prefetch={false} href={`/categories/${product.category.slug}`} className="hover:text-foreground transition-colors">{product.category.name}</Link>
         <ChevronRight className="w-3 h-3 mx-3 mt-[1px]" />
         <span className="text-foreground truncate">{product.name}</span>
       </nav>

@@ -1,6 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/lib/cart-context";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import { getCatalogCategories } from "@/lib/dal/catalog";
 
 // No session read here: keeping the shared layout free of cookies lets the
@@ -20,6 +21,7 @@ export default async function StoreLayout({
 
   return (
     <CartProvider>
+      <NavigationProgress />
       <Header categories={categories} />
       <main className="flex-1 flex flex-col">
         {children}

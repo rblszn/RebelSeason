@@ -64,7 +64,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
         disabled={currentPage <= 1}
         className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""}
       >
-        <Link href={createPageUrl(currentPage - 1)}>
+        <Link prefetch={false} href={createPageUrl(currentPage - 1)}>
           <ChevronLeft className="h-4 w-4" />
         </Link>
       </Button>
@@ -85,7 +85,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
             size="icon"
             asChild
           >
-            <Link href={createPageUrl(page)}>
+            <Link prefetch={false} href={createPageUrl(page)}>
               {page}
             </Link>
           </Button>
@@ -99,7 +99,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
         disabled={currentPage >= totalPages}
         className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""}
       >
-        <Link href={createPageUrl(currentPage + 1)}>
+        <Link prefetch={false} href={createPageUrl(currentPage + 1)}>
           <ChevronRight className="h-4 w-4" />
         </Link>
       </Button>

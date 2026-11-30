@@ -57,6 +57,17 @@
   }
 }
 
+/* Top loading bar shown the moment a link is clicked (see NavigationProgress). */
+.nav-progress-bar {
+  width: 8%;
+  animation: nav-progress 12s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+@keyframes nav-progress {
+  to {
+    width: 92%;
+  }
+}
+
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }

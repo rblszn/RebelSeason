@@ -27,7 +27,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       : [];
 
   return (
-    <div className="group flex flex-col w-full">
+    <div className="group relative flex flex-col w-full">
       <Link prefetch={false}
         href={`/products/${product.slug}`}
         className="relative overflow-hidden bg-secondary mb-5 block w-full"
@@ -81,7 +81,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       <div className="flex flex-col text-center space-y-1.5 px-2">
         <Link prefetch={false}
           href={`/products/${product.slug}`}
-          className="text-[13px] font-medium tracking-wide hover:text-muted-foreground transition-colors"
+          className="text-[13px] font-medium tracking-wide hover:text-muted-foreground transition-colors after:absolute after:inset-0 after:content-['']"
         >
           {product.name}
         </Link>

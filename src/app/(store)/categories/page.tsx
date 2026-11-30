@@ -23,6 +23,7 @@ export default async function CategoriesPage() {
                 {department.name}
               </h2>
               <Link
+                prefetch={false}
                 href={`/categories/${department.slug}`}
                 className="text-[11px] font-semibold uppercase tracking-[0.15em] underline underline-offset-4 hover:text-muted-foreground"
               >
@@ -34,6 +35,7 @@ export default async function CategoriesPage() {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {department.children.map((category) => (
                   <Link
+                    prefetch={false}
                     key={category.id}
                     href={`/categories/${category.slug}`}
                     className="group relative block overflow-hidden aspect-[4/5] bg-secondary"

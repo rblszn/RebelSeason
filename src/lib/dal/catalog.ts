@@ -38,6 +38,17 @@ function liveNow(now: Date): Prisma.ProductWhereInput {
   return { OR: [{ releaseAt: null }, { releaseAt: { lte: now } }] };
 }
 
+/** Slugs of every product that is live now, so their pages can be built ahead of the first visitor. */
+export async function getLiveProductSlugs(): Promise<string[]> {
+  const rows = await prisma.product.findMany({
+    where: liveNow(new Date()),
+    select: { slug: true },
+    orderBy: { createdAt: "desc" },
+    take: 1000,
+  });
+  return rows.map((r) => r.slug);
+}
+
 /** Products currently in the Daily Drop section (they leave it, and join New Arrivals, after 24 hours). */
 function inDropWindow(now: Date): Prisma.ProductWhereInput {
   return { isDrop: true, releaseAt: { gt: dropWindowStart(now), lte: now } };

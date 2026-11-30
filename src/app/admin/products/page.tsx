@@ -55,7 +55,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               </tr>
             ) : (
               products.map((product) => (
-                <tr key={product.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <tr key={product.id} className="relative border-b border-gray-200 hover:bg-gray-50">
                   <td className="p-4">
                     {product.images?.[0] ? (
                       <Image
@@ -71,7 +71,11 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                       </div>
                     )}
                   </td>
-                  <td className="p-4 font-medium text-gray-800">{product.name}</td>
+                  <td className="p-4 font-medium text-gray-800">
+                    <Link href={`/admin/products/${product.id}`} className="after:absolute after:inset-0 after:content-['']">
+                      {product.name}
+                    </Link>
+                  </td>
                   <td className="p-4 text-gray-600">
                     {product.category.parent ? `${product.category.parent.name} › ${product.category.name}` : product.category.name}
                     {(product.color || product.shape) && (
@@ -110,7 +114,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                       return <span className="text-xs text-gray-400">Live</span>;
                     })()}
                   </td>
-                  <td className="p-4">
+                  <td className="relative z-10 p-4">
                     <ProductActions productId={product.id} />
                   </td>
                 </tr>
