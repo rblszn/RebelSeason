@@ -188,6 +188,7 @@ model Product {
   // 8-digit number printed as a Code 128 barcode. Assigned by the database from barcode_seq
   // (starts at 20000001), so it is never reused. Used at the till for products without sizes.
   barcode          String   @unique @default(dbgenerated("(nextval('barcode_seq'::regclass))::text"))
+  soldOutAt        DateTime? // When the product ran out of stock (null while any is left); kept up to date by syncSoldOutTimes
   releaseAt        DateTime? // When the product goes live. Hidden before this time; null = live since it was added
   isDrop           Boolean  @default(false) // Featured in the homepage Daily Drop for 24 hours after releaseAt
   careInstructions String?

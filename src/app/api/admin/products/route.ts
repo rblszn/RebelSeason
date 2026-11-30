@@ -5,6 +5,7 @@ import { revalidateCatalog } from "@/lib/cache";
 import { getAdminSession } from "@/lib/auth";
 import { logStockEdit, snapshotProductStock } from "@/lib/pos/stock";
 import { checkProductCategory, productData, productInputSchema, prismaErrorResponse, releaseData } from "@/lib/admin-products";
+import { syncSoldOutTimes } from "@/lib/sold-out";
 
 export async function GET() {
   try {
@@ -41,6 +42,8 @@ export async function POST(req: NextRequest) {
         variants: true,
       },
     });
+
+    await syncSoldOutTimes(prisma);
 
     // Record the opening stock in the stock history.
     const admin = await getAdminSession();

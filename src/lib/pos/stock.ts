@@ -3,6 +3,7 @@ import { prisma, type Db, type Tx } from "@/lib/db";
 import { badRequest, conflict, notFound } from "@/lib/api";
 import { istRange } from "@/lib/ist";
 import { resolveUnits } from "@/lib/pos/units";
+import { syncSoldOutTimes } from "@/lib/sold-out";
 
 /**
  * One shared stock for the shop and the website. Every change goes through applyStockDeltas,
@@ -86,6 +87,9 @@ export async function applyStockDeltas(db: Db, lines: StockLine[], meta: StockMe
       RETURNING "productId" AS id`;
     for (const r of done) applied.add(`p:${r.id}`);
   }
+
+  // Stamp (or clear) the sold-out time of anything whose stock just changed.
+  if (applied.size > 0) await syncSoldOutTimes(db);
 
   const failed: StockLine[] = [
     ...[...variants].filter(([id]) => !applied.has(`v:${id}`)).map(([variantId, delta]) => ({ variantId, delta })),

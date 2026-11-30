@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { after } from "next/server";
-import { prisma } from "@/lib/db";
+import { prisma, type Tx } from "@/lib/db";
 import { getRazorpay } from "@/lib/razorpay";
 import { MAX_QTY_PER_LINE, shippingFor } from "@/lib/pricing";
 import { sendOrderConfirmationEmail } from "@/lib/mail";
@@ -190,6 +190,15 @@ export type CreateOrderResult =
       prices?: { productId: string; variantId: string | null; price: number }[];
     };
 
+/** "RS00042": the next website order number. Sequential, numbered inside the order's own transaction. */
+async function nextOrderNumber(db: Tx) {
+  const [row] = await db.$queryRaw<{ lastNumber: number }[]>`
+    INSERT INTO "invoice_counters" ("series", "lastNumber") VALUES ('RS-WEB', 1)
+    ON CONFLICT ("series") DO UPDATE SET "lastNumber" = "invoice_counters"."lastNumber" + 1
+    RETURNING "lastNumber"`;
+  return `RS${String(row.lastNumber).padStart(5, "0")}`;
+}
+
 export async function createPendingOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
   const pricing = await priceCart(input.items);
   if (!pricing.ok) return { ok: false, status: 409, error: pricing.error, code: "CART_INVALID", productId: pricing.productId };
@@ -222,57 +231,61 @@ export async function createPendingOrder(input: CreateOrderInput): Promise<Creat
     };
   }
 
-  const orderNumber = `RS-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0")}`;
   const amountPaise = total * 100;
 
+  // The sequential order number (RS00001 ...) is only taken once the Razorpay order exists, so a
+  // failed payment set-up never uses up a number. Razorpay's own receipt is a throwaway reference.
+  const receipt = `rs_${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
   const rzpOrder = await getRazorpay().orders.create({
     amount: amountPaise,
     currency: "INR",
-    receipt: orderNumber,
-    notes: { orderNumber },
+    receipt,
   });
 
   const { id, ...shippingAddress } = input.address;
   void id;
 
-  const order = await prisma.order.create({
-    data: {
-      orderNumber,
-      customerId: input.userId,
-      customerName: input.address.name || input.name,
-      customerEmail: input.email,
-      customerPhone: input.phone,
-      instagramUsername: input.instagramUsername,
-      subtotal: pricing.subtotal,
-      discount,
-      shipping,
-      total,
-      status: "PENDING",
-      shippingAddress: { ...shippingAddress, phone: shippingAddress.phone || input.phone },
-      couponCode,
-      items: {
-        create: pricing.lines.map((l) => ({
-          productId: l.productId,
-          variantId: l.variantId,
-          variantName: l.variantName,
-          name: l.name,
-          quantity: l.quantity,
-          price: l.unitPrice,
-          mrp: l.mrp,
-          image: l.image,
-        })),
-      },
-      payment: {
-        create: {
-          amount: total,
-          currency: "INR",
-          method: "ONLINE",
-          status: "UNPAID",
-          razorpayOrderId: rzpOrder.id,
+  const order = await prisma.$transaction(async (tx) => {
+    const orderNumber = await nextOrderNumber(tx);
+    return tx.order.create({
+      data: {
+        orderNumber,
+        customerId: input.userId,
+        customerName: input.address.name || input.name,
+        customerEmail: input.email,
+        customerPhone: input.phone,
+        instagramUsername: input.instagramUsername,
+        subtotal: pricing.subtotal,
+        discount,
+        shipping,
+        total,
+        status: "PENDING",
+        shippingAddress: { ...shippingAddress, phone: shippingAddress.phone || input.phone },
+        couponCode,
+        items: {
+          create: pricing.lines.map((l) => ({
+            productId: l.productId,
+            variantId: l.variantId,
+            variantName: l.variantName,
+            name: l.name,
+            quantity: l.quantity,
+            price: l.unitPrice,
+            mrp: l.mrp,
+            image: l.image,
+          })),
+        },
+        payment: {
+          create: {
+            amount: total,
+            currency: "INR",
+            method: "ONLINE",
+            status: "UNPAID",
+            razorpayOrderId: rzpOrder.id,
+          },
         },
       },
-    },
-    select: { id: true },
+      select: { id: true },
+    });
   });
 
   return { ok: true, orderId: order.id, razorpayOrderId: rzpOrder.id, amountPaise, total };

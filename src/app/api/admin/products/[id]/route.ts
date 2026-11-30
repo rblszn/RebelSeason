@@ -5,6 +5,7 @@ import { revalidateCatalog } from "@/lib/cache";
 import { getAdminSession } from "@/lib/auth";
 import { logStockEdit, snapshotProductStock } from "@/lib/pos/stock";
 import { checkProductCategory, productData, productInputSchema, prismaErrorResponse, releaseData, syncVariants } from "@/lib/admin-products";
+import { syncSoldOutTimes } from "@/lib/sold-out";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -44,6 +45,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       await syncVariants(tx, id, input.hasVariants, input.variants);
       // Whatever the edit did to stock goes into the stock history, with who did it.
       await logStockEdit(tx, admin.userId ?? null, before, await snapshotProductStock(tx, id), false);
+      await syncSoldOutTimes(tx);
       return tx.product.findUnique({ where: { id }, include: { category: true, variants: true } });
     });
 

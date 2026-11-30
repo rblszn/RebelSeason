@@ -5,6 +5,7 @@ import { CATALOG_REVALIDATE_SECONDS, CATALOG_TAG } from "@/lib/cache";
 import { compareSizes } from "@/lib/catalog-config";
 import { PRICE_RANGES, type CatalogFilters, type SortKey } from "@/lib/catalog-filters";
 import { dropWindowStart, nextDropTime } from "@/lib/drop";
+import { SOLD_OUT_HIDE_AFTER_HOURS } from "@/lib/sold-out";
 
 // Cached, read-only queries for the public storefront. Results are shared by
 // every visitor and only re-queried when an admin edits the catalog, a purchase
@@ -33,10 +34,23 @@ export type ProductCardData = Prisma.ProductGetPayload<{ select: typeof productC
 
 export const PRODUCTS_PER_PAGE = 12;
 
-/** Products that have gone live: no release time (added before drops existed), or one that has passed. */
+/**
+ * Products to show in the shop: they have gone live (no release time, for products added before
+ * drops existed, or one that has passed) and have not been sold out for more than 48 hours.
+ * A sold-out product's own page still opens from a direct link.
+ */
 function liveNow(now: Date): Prisma.ProductWhereInput {
-  return { OR: [{ releaseAt: null }, { releaseAt: { lte: now } }] };
+  const hideBefore = new Date(now.getTime() - SOLD_OUT_HIDE_AFTER_HOURS * 60 * 60 * 1000);
+  return {
+    AND: [
+      { OR: [{ releaseAt: null }, { releaseAt: { lte: now } }] },
+      { OR: [{ soldOutAt: null }, { soldOutAt: { gt: hideBefore } }] },
+    ],
+  };
 }
+
+// In-stock products first (soldOutAt is empty), then sold-out ones, the longest sold out last.
+const inStockFirst: Prisma.ProductOrderByWithRelationInput = { soldOutAt: { sort: "asc", nulls: "first" } };
 
 /** Slugs of every product that is live now, so their pages can be built ahead of the first visitor. */
 export async function getLiveProductSlugs(): Promise<string[]> {
@@ -94,6 +108,10 @@ const newestFirst: Prisma.ProductOrderByWithRelationInput[] = [
 ];
 
 function orderFor(sort: SortKey | undefined): Prisma.ProductOrderByWithRelationInput[] {
+  return [inStockFirst, ...sortOrder(sort)];
+}
+
+function sortOrder(sort: SortKey | undefined): Prisma.ProductOrderByWithRelationInput[] {
   switch (sort) {
     case "price-asc":
       return [{ price: "asc" }, ...newestFirst];
@@ -141,7 +159,8 @@ export const getHomePageData = unstable_cache(
       prisma.product.findMany({
         where: inDropWindow(now),
         select: { ...productCardSelect, releaseAt: true },
-        orderBy: { releaseAt: "desc" },
+        // Sold-out pieces go to the bottom of the drop.
+        orderBy: [inStockFirst, { releaseAt: "desc" }],
         take: 16,
       }),
       prisma.product.findFirst({ where: { isDrop: true }, select: { id: true } }),
@@ -153,13 +172,13 @@ export const getHomePageData = unstable_cache(
       prisma.product.findMany({
         where: { AND: [liveNow(now), notInDrop] },
         select: productCardSelect,
-        orderBy: newestFirst,
+        orderBy: [inStockFirst, ...newestFirst],
         take: 8,
       }),
       prisma.product.findMany({
         where: { AND: [liveNow(now), notInDrop, { isBestSeller: true }] },
         select: productCardSelect,
-        orderBy: newestFirst,
+        orderBy: [inStockFirst, ...newestFirst],
         take: 8,
       }),
       prisma.category.findMany({
@@ -183,7 +202,7 @@ export const getHomePageData = unstable_cache(
     };
     return { drop, newArrivals, trending, categories, settings };
   },
-  ["home-page-data-v3"],
+  ["home-page-data-v4"],
   cacheOptions
 );
 
@@ -232,7 +251,7 @@ export const getProductPage = unstable_cache(
     ]);
     return { products, total, totalPages: Math.max(1, Math.ceil(total / PRODUCTS_PER_PAGE)) };
   },
-  ["catalog-product-page-v4"],
+  ["catalog-product-page-v5"],
   cacheOptions
 );
 
@@ -274,7 +293,7 @@ export const getCatalogFacets = unstable_cache(
       instock: hasProducts ? ["1"] : [],
     };
   },
-  ["catalog-facets-v3"],
+  ["catalog-facets-v4"],
   cacheOptions
 );
 
@@ -309,13 +328,13 @@ export const getProductDetail = unstable_cache(
     const related = await prisma.product.findMany({
       where: { AND: [{ categoryId: product.categoryId, id: { not: product.id } }, liveNow(new Date())] },
       select: productCardSelect,
-      orderBy: newestFirst,
+      orderBy: [inStockFirst, ...newestFirst],
       take: 4,
     });
     // The release time travels as an ISO string (dates do not survive the cache); the page hides unreleased products.
     return { product: { ...product, releaseAt: product.releaseAt ? product.releaseAt.toISOString() : null }, related };
   },
-  ["catalog-product-detail-v3"],
+  ["catalog-product-detail-v4"],
   cacheOptions
 );
 
