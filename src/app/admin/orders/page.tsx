@@ -4,6 +4,7 @@ import Link from "next/link";
 import { closeAbandonedOrders } from "@/lib/abandoned-orders";
 import { paymentIssue } from "@/lib/order-status";
 import { ClickableRow } from "@/components/ui/ClickableRow";
+import { OrderFilters } from "./OrderFilters";
 
 export const dynamic = "force-dynamic";
 
@@ -109,50 +110,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         })}
       </div>
 
-      <form method="get" className="space-y-3">
-        {resolvedParams.channel && <input type="hidden" name="channel" value={resolvedParams.channel} />}
-        <input
-          type="search"
-          name="q"
-          defaultValue={search}
-          placeholder="Search by order or bill number, customer name, email, phone or payment ID"
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black"
-        />
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <label className="flex flex-col gap-1 text-xs font-medium text-gray-500">
-            Status
-            <select name="status" defaultValue={statusFilter} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black sm:w-56">
-              <option value="">All statuses</option>
-              {ORDER_STATUS_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-gray-500">
-            From date
-            <input type="date" name="from" defaultValue={fromDay} max={toDay || undefined} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black" />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-gray-500">
-            To date
-            <input type="date" name="to" defaultValue={toDay} min={fromDay || undefined} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black" />
-          </label>
-          <div className="flex gap-2">
-            <button type="submit" className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
-              Apply
-            </button>
-            {filtersActive && (
-              <Link
-                href={resolvedParams.channel ? `/admin/orders?channel=${resolvedParams.channel}` : "/admin/orders"}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-              >
-                Clear
-              </Link>
-            )}
-          </div>
-        </div>
-      </form>
+      <OrderFilters
+        channel={resolvedParams.channel}
+        search={search}
+        status={statusFilter}
+        from={fromDay}
+        to={toDay}
+        statusOptions={ORDER_STATUS_FILTERS.map(({ value, label }) => ({ value, label }))}
+        filtersActive={filtersActive}
+        clearHref={resolvedParams.channel ? `/admin/orders?channel=${resolvedParams.channel}` : "/admin/orders"}
+      />
       {filtersActive && (
         <p className="text-sm text-gray-500">
           {total} {total === 1 ? "order" : "orders"}
