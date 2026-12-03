@@ -18,6 +18,26 @@ export interface GetProductsOptions {
   limit?: number;
   skip?: number;
   orderBy?: Prisma.ProductOrderByWithRelationInput;
+  /** Words to look for in the product name or its category (or department) name. */
+  search?: string;
+}
+
+/**
+ * Every word typed must match somewhere: the product name, its category, or the department
+ * above it. So "red sweater", "sweater clothing" and "jacket" all work.
+ */
+function searchWhere(search: string | undefined): Prisma.ProductWhereInput {
+  const words = (search ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (!words.length) return {};
+  return {
+    AND: words.map((word) => ({
+      OR: [
+        { name: { contains: word, mode: "insensitive" as const } },
+        { category: { name: { contains: word, mode: "insensitive" as const } } },
+        { category: { parent: { name: { contains: word, mode: "insensitive" as const } } } },
+      ],
+    })),
+  };
 }
 
 /**
@@ -26,7 +46,7 @@ export interface GetProductsOptions {
 export async function getAllProducts(
   options?: GetProductsOptions
 ): Promise<ProductWithRelations[]> {
-  const { categorySlug, isFeatured, isNew, isBestSeller, limit, skip, orderBy } =
+  const { categorySlug, isFeatured, isNew, isBestSeller, limit, skip, orderBy, search } =
     options || {};
 
   return prisma.product.findMany({
@@ -35,6 +55,7 @@ export async function getAllProducts(
       ...(isFeatured !== undefined ? { isFeatured } : {}),
       ...(isNew !== undefined ? { isNew } : {}),
       ...(isBestSeller !== undefined ? { isBestSeller } : {}),
+      ...searchWhere(search),
     },
     include: productInclude,
     orderBy: orderBy || { createdAt: "desc" },
@@ -49,7 +70,7 @@ export async function getAllProducts(
 export async function getProductsCount(
   options?: GetProductsOptions
 ): Promise<number> {
-  const { categorySlug, isFeatured, isNew, isBestSeller } = options || {};
+  const { categorySlug, isFeatured, isNew, isBestSeller, search } = options || {};
 
   return prisma.product.count({
     where: {
@@ -57,6 +78,7 @@ export async function getProductsCount(
       ...(isFeatured !== undefined ? { isFeatured } : {}),
       ...(isNew !== undefined ? { isNew } : {}),
       ...(isBestSeller !== undefined ? { isBestSeller } : {}),
+      ...searchWhere(search),
     },
   });
 }

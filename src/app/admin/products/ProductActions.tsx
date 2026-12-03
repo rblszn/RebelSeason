@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation";
 
 interface ProductActionsProps {
   productId: string;
+  /** The list's page and search, so the product page can return to it. */
+  returnQuery?: string;
 }
 
-export function ProductActions({ productId }: ProductActionsProps) {
+export function ProductActions({ productId, returnQuery }: ProductActionsProps) {
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -38,7 +40,7 @@ export function ProductActions({ productId }: ProductActionsProps) {
   return (
     <div className="flex gap-2 items-center">
       <Link
-        href={`/admin/products/${productId}`}
+        href={`/admin/products/${productId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}
         className="p-2 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
         title="Edit Product"
       >

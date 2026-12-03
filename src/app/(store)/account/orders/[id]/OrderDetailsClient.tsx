@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cldImage } from "@/lib/images";
 import { ArrowLeft, ExternalLink, Package } from "lucide-react";
 import { buildBill } from "@/lib/bill";
+import { siteConfig } from "@/lib/site-config";
 import { paymentIssue } from "@/lib/order-status";
 
 export default function OrderDetailsClient({ order }: { order: any }) {
@@ -130,7 +131,7 @@ export default function OrderDetailsClient({ order }: { order: any }) {
                 </div>
               )}
               <div className="flex justify-between text-muted-foreground">
-                <span>Shipping</span>
+                <span>{order.deliveryMethod === "PICKUP" ? "Store pickup" : "Shipping"}</span>
                 <span>{bill.shipping > 0 ? `₹${bill.shipping.toLocaleString("en-IN")}` : "Free"}</span>
               </div>
               <div className="flex justify-between font-bold text-base pt-4 border-t border-border">
@@ -155,9 +156,14 @@ export default function OrderDetailsClient({ order }: { order: any }) {
 
           <div className="border border-border rounded-lg bg-white overflow-hidden">
             <div className="bg-secondary/50 px-6 py-4 border-b border-border">
-              <h2 className="font-semibold">Shipping Address</h2>
+              <h2 className="font-semibold">{order.deliveryMethod === "PICKUP" ? "Pickup from the store" : "Shipping Address"}</h2>
             </div>
             <div className="p-6 text-sm text-muted-foreground space-y-1">
+              {order.deliveryMethod === "PICKUP" && (
+                <p className="mb-3 text-foreground">
+                  Collect your order from: <strong>{siteConfig.pickupAddress}</strong>. We will let you know when it is ready.
+                </p>
+              )}
               {(() => {
                 const addr = typeof order.shippingAddress === 'string' ? JSON.parse(order.shippingAddress) : order.shippingAddress;
                 return (

@@ -11,14 +11,17 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const resolvedParams = await searchParams;
-  const page = parseInt(resolvedParams.page || "1", 10);
+  const page = Math.max(1, parseInt(resolvedParams.page || "1", 10) || 1);
+  const search = (resolvedParams.q || "").trim().slice(0, 100);
   const limit = 10;
   const skip = (page - 1) * limit;
 
   const [products, total] = await Promise.all([
-    getAllProducts({ skip, limit }),
-    getProductsCount()
+    getAllProducts({ skip, limit, search }),
+    getProductsCount({ search }),
   ]);
+  // Passed to the product page so its back/save returns to this same page and search.
+  const returnQuery = new URLSearchParams({ ...(search ? { q: search } : {}), ...(page > 1 ? { page: String(page) } : {}) }).toString();
   const totalPages = Math.ceil(total / limit);
 
   return (
@@ -33,6 +36,31 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           Create Product
         </Link>
       </div>
+
+      <form method="get" className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <input
+          type="search"
+          name="q"
+          defaultValue={search}
+          placeholder="Search by product name or category"
+          className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black"
+        />
+        <div className="flex gap-2">
+          <button type="submit" className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+            Search
+          </button>
+          {search && (
+            <Link href="/admin/products" className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              Clear
+            </Link>
+          )}
+        </div>
+      </form>
+      {search && (
+        <p className="mb-4 text-sm text-gray-500">
+          {total} {total === 1 ? "product" : "products"} matching &ldquo;{search}&rdquo;
+        </p>
+      )}
 
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
         <table className="w-full min-w-[820px] text-left border-collapse">
@@ -51,7 +79,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             {products.length === 0 ? (
               <tr>
                 <td colSpan={7} className="p-4 text-center text-gray-500">
-                  No products found.
+                  {search ? "No products match your search." : "No products found."}
                 </td>
               </tr>
             ) : (
@@ -73,7 +101,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     )}
                   </td>
                   <td className="p-4 font-medium text-gray-800">
-                    <Link href={`/admin/products/${product.id}`} data-row-link className="hover:underline">
+                    <Link href={`/admin/products/${product.id}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`} data-row-link className="hover:underline">
                       {product.name}
                     </Link>
                   </td>
@@ -116,7 +144,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     })()}
                   </td>
                   <td className="p-4">
-                    <ProductActions productId={product.id} />
+                    <ProductActions productId={product.id} returnQuery={returnQuery} />
                   </td>
                 </ClickableRow>
               ))

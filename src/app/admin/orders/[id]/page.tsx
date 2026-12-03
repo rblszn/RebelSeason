@@ -50,6 +50,9 @@ export default async function OrderDetailPage({
           {isShop && (
             <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-xs font-medium text-white">Shop</span>
           )}
+          {!isShop && order.deliveryMethod === "PICKUP" && (
+            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800">Store pickup</span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <a
@@ -76,7 +79,7 @@ export default async function OrderDetailPage({
                   <span className={`inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset ${issue.adminClass}`}>{issue.label}</span>
                 ) : null;
               })()}
-              <OrderStatusSelect orderId={order.id} initialStatus={order.status} />
+              <OrderStatusSelect orderId={order.id} initialStatus={order.status} deliveryMethod={order.deliveryMethod} />
             </>
           )}
         </div>
@@ -150,7 +153,7 @@ export default async function OrderDetailPage({
               )}
               {!isShop && (
                 <div className="flex justify-between text-gray-500">
-                  <p>Shipping</p>
+                  <p>{order.deliveryMethod === "PICKUP" ? "Store pickup" : "Shipping"}</p>
                   <p>{bill.shipping > 0 ? `₹${bill.shipping.toLocaleString('en-IN')}` : 'Free'}</p>
                 </div>
               )}
@@ -215,7 +218,12 @@ export default async function OrderDetailPage({
 
           {!isShop && (
           <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Shipping Address</h2>
+            <h2 className="text-lg font-medium text-gray-900 mb-4">{order.deliveryMethod === "PICKUP" ? "Store pickup" : "Shipping Address"}</h2>
+            {order.deliveryMethod === "PICKUP" && (
+              <p className="mb-3 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900">
+                The customer will collect this order from the store. Nothing to ship. Mark it Delivered once they have picked it up.
+              </p>
+            )}
             {address ? (
               <div className="text-sm text-gray-600 space-y-1">
                 <p className="font-medium text-gray-900">{address.name}</p>
@@ -229,7 +237,7 @@ export default async function OrderDetailPage({
           </div>
           )}
 
-          {!isShop && (
+          {!isShop && order.deliveryMethod !== "PICKUP" && (
           <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-medium text-gray-900 mb-4">Tracking Information</h2>
             {(order as any).trackingNumber || (order as any).trackingUrl ? (

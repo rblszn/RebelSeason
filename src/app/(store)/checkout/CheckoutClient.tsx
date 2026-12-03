@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
-import { shippingFor } from "@/lib/pricing";
+import { FREE_SHIPPING_THRESHOLD, UDAIPUR_DELIVERY_FEE, isUdaipur, shippingForOrder, type DeliveryMethod } from "@/lib/pricing";
 import { INSTAGRAM_ERROR, normalizeInstagramUsername } from "@/lib/instagram";
 import { buildBill } from "@/lib/bill";
 import { cldImage } from "@/lib/images";
@@ -56,6 +56,8 @@ export default function CheckoutClient({ session }: { session: CheckoutSession }
   const [email, setEmail] = useState(session?.email || "");
   const [phone, setPhone] = useState("");
   const [instagram, setInstagram] = useState("");
+  // Only offered (and only used) when the address is in Udaipur.
+  const [deliveryChoice, setDeliveryChoice] = useState<DeliveryMethod>("DELIVERY");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   // Set once Razorpay reports success, so clearing the cart doesn't flash the
@@ -198,7 +200,15 @@ export default function CheckoutClient({ session }: { session: CheckoutSession }
 
   const subtotal = getTotal();
   const discount = appliedCoupon?.discount || 0;
-  const shipping = shippingFor(subtotal, items.reduce((n, i) => n + i.quantity, 0));
+  const activeCity = showNewAddress ? newAddress.city : addresses.find((a) => a.id === selectedAddressId)?.city ?? "";
+  const inUdaipur = isUdaipur(activeCity);
+  const deliveryMethod: DeliveryMethod = inUdaipur ? deliveryChoice : "DELIVERY";
+  const shipping = shippingForOrder({
+    subtotal,
+    itemCount: items.reduce((n, i) => n + i.quantity, 0),
+    city: activeCity,
+    method: deliveryMethod,
+  });
   const total = Math.max(0, subtotal - discount + shipping);
   const bill = buildBill({
     items: items.map((i) => ({ name: i.name, quantity: i.quantity, price: i.price, mrp: i.originalPrice })),
@@ -262,6 +272,7 @@ export default function CheckoutClient({ session }: { session: CheckoutSession }
           address: { ...finalAddress, phone: finalPhone },
           phone: finalPhone,
           instagram: instagramUsername,
+          deliveryMethod,
           couponCode: appliedCoupon?.code || null,
           expectedTotal: total,
         })
@@ -447,6 +458,35 @@ export default function CheckoutClient({ session }: { session: CheckoutSession }
               )}
             </section>
 
+            {/* Delivery method: Udaipur addresses can collect from the store */}
+            {inUdaipur && (
+              <section>
+                <h2 className="text-lg font-medium mb-4">Delivery Method</h2>
+                <div className="space-y-3">
+                  <label className="flex items-start gap-3 p-4 border border-border cursor-pointer bg-secondary/20 hover:bg-secondary/30 transition-colors">
+                    <input type="radio" name="deliveryMethod" checked={deliveryMethod === "DELIVERY"} onChange={() => setDeliveryChoice("DELIVERY")} className="mt-1" />
+                    <div className="text-sm">
+                      <p className="font-medium">
+                        Home delivery &middot; {subtotal > FREE_SHIPPING_THRESHOLD ? "Free" : `₹${UDAIPUR_DELIVERY_FEE}`}
+                      </p>
+                      <p className="text-muted-foreground">
+                        Flat ₹{UDAIPUR_DELIVERY_FEE} within Udaipur, however many items you buy
+                        {subtotal > FREE_SHIPPING_THRESHOLD ? "" : ` (free on orders over ₹${FREE_SHIPPING_THRESHOLD.toLocaleString("en-IN")})`}.
+                      </p>
+                    </div>
+                  </label>
+                  <label className="flex items-start gap-3 p-4 border border-border cursor-pointer bg-secondary/20 hover:bg-secondary/30 transition-colors">
+                    <input type="radio" name="deliveryMethod" checked={deliveryMethod === "PICKUP"} onChange={() => setDeliveryChoice("PICKUP")} className="mt-1" />
+                    <div className="text-sm">
+                      <p className="font-medium">Pickup from the store &middot; Free</p>
+                      <p className="text-muted-foreground">{siteConfig.pickupAddress}</p>
+                      <p className="text-muted-foreground">We will let you know when your order is ready to collect.</p>
+                    </div>
+                  </label>
+                </div>
+              </section>
+            )}
+
             {/* Instagram */}
             <section>
               <h2 className="text-lg font-medium mb-1">Instagram Username</h2>
@@ -577,7 +617,7 @@ export default function CheckoutClient({ session }: { session: CheckoutSession }
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Shipping</span>
+                <span className="text-muted-foreground">{deliveryMethod === "PICKUP" ? "Store pickup" : "Shipping"}</span>
                 <span className="font-medium">{shipping === 0 ? "Free" : `₹${shipping.toLocaleString("en-IN")}`}</span>
               </div>
             </div>

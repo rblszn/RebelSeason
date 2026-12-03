@@ -28,6 +28,8 @@ export interface InvoiceOrder {
   shipping: number;
   total: number;
   couponCode?: string | null;
+  /** Website orders: collected from the store (no shipping) or delivered. */
+  deliveryMethod?: string | null;
   /** Shop bills: where and how it was paid. */
   channel?: string;
   payments?: { method: string; amount: number; tendered?: number | null; reference?: string | null }[];
@@ -75,7 +77,7 @@ export function renderInvoiceHtml(order: InvoiceOrder, options: { autoPrint?: bo
       ? `<tr class="save"><td>Coupon discount${bill.couponCode ? ` (${esc(bill.couponCode)})` : ""}</td><td class="right">-${formatINR(bill.couponDiscount)}</td></tr>`
       : "",
     bill.manualDiscount > 0 ? `<tr class="save"><td>Discount at the counter</td><td class="right">-${formatINR(bill.manualDiscount)}</td></tr>` : "",
-    `<tr><td>Shipping</td><td class="right">${bill.shipping === 0 ? "Free" : formatINR(bill.shipping)}</td></tr>`,
+    `<tr><td>${order.deliveryMethod === "PICKUP" ? "Store pickup" : "Shipping"}</td><td class="right">${bill.shipping === 0 ? "Free" : formatINR(bill.shipping)}</td></tr>`,
     `<tr class="grand"><td>Total</td><td class="right">${formatINR(bill.total)}</td></tr>`,
   ].join("");
 
@@ -165,7 +167,7 @@ export function renderInvoiceHtml(order: InvoiceOrder, options: { autoPrint?: bo
       ${order.customerPhone ? `<p>${esc(order.customerPhone)}</p>` : ""}
     </div>
     <div>
-      <h2>${isShop ? "Bought at" : "Shipped to"}</h2>
+      <h2>${isShop ? "Bought at" : order.deliveryMethod === "PICKUP" ? "Pickup from store" : "Shipped to"}</h2>
       ${
         address
           ? `<p><strong>${esc(address.name || order.customerName)}</strong></p>

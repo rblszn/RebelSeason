@@ -31,6 +31,15 @@ export default function ShippingPolicyPage() {
       </section>
 
       <section>
+        <h2>Udaipur: local delivery and store pickup</h2>
+        <ul>
+          <li>If your address is in Udaipur you can choose, at checkout, between <strong>home delivery</strong> and <strong>pickup from our store</strong>.</li>
+          <li>Home delivery within Udaipur is a flat <strong>₹{c.udaipurDeliveryFee}</strong>, however many items you order (free on orders above ₹{c.freeShippingThreshold.toLocaleString("en-IN")}).</li>
+          <li>Store pickup is <strong>free</strong>. You collect your order from {c.pickupAddress}. We will let you know when it is ready.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Order tracking</h2>
         <p>
           Once your order is shipped, we will email you a tracking link. You can also view the status of your orders under

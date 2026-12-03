@@ -2,7 +2,7 @@ import { z } from "zod";
 import { after } from "next/server";
 import { prisma, type Tx } from "@/lib/db";
 import { getRazorpay } from "@/lib/razorpay";
-import { MAX_QTY_PER_LINE, shippingFor } from "@/lib/pricing";
+import { MAX_QTY_PER_LINE, isUdaipur, shippingForOrder, type DeliveryMethod } from "@/lib/pricing";
 import { sendOrderConfirmationEmail } from "@/lib/mail";
 import { revalidateCatalog } from "@/lib/cache";
 import { applyStockDeltas, type StockLine } from "@/lib/pos/stock";
@@ -172,6 +172,7 @@ export interface CreateOrderInput {
   email: string;
   phone: string;
   instagramUsername: string;
+  deliveryMethod: DeliveryMethod;
   items: CartInput;
   address: z.infer<typeof addressSchema>;
   couponCode?: string | null;
@@ -212,7 +213,16 @@ export async function createPendingOrder(input: CreateOrderInput): Promise<Creat
     couponCode = coupon.code;
   }
 
-  const shipping = shippingFor(pricing.subtotal, pricing.lines.reduce((n, l) => n + l.quantity, 0));
+  // Store pickup is only for addresses in Udaipur.
+  if (input.deliveryMethod === "PICKUP" && !isUdaipur(input.address.city)) {
+    return { ok: false, status: 400, error: "Store pickup is only available for Udaipur addresses.", code: "PICKUP_UNAVAILABLE" };
+  }
+  const shipping = shippingForOrder({
+    subtotal: pricing.subtotal,
+    itemCount: pricing.lines.reduce((n, l) => n + l.quantity, 0),
+    city: input.address.city,
+    method: input.deliveryMethod,
+  });
   const total = pricing.subtotal - discount + shipping;
   if (total < 1) {
     return { ok: false, status: 400, error: "Order total must be at least ₹1." };
@@ -255,6 +265,7 @@ export async function createPendingOrder(input: CreateOrderInput): Promise<Creat
         customerEmail: input.email,
         customerPhone: input.phone,
         instagramUsername: input.instagramUsername,
+        deliveryMethod: input.deliveryMethod,
         subtotal: pricing.subtotal,
         discount,
         shipping,

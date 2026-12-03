@@ -27,6 +27,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+// How a website order reaches the customer: couriered/delivered to their address, or collected from the store (Udaipur only).
+enum DeliveryMethod {
+  DELIVERY
+  PICKUP
+}
+
 enum PaymentStatus {
   UNPAID
   CAPTURED
@@ -241,6 +247,7 @@ model Order {
   customerPhone   String?
   // Instagram username the customer gave at checkout (required for online orders).
   instagramUsername String?
+  deliveryMethod  DeliveryMethod @default(DELIVERY)
   shippingAddress Json
   trackingUrl     String?
   // Courier tracking number the customer enters on the courier's tracking page (trackingUrl).

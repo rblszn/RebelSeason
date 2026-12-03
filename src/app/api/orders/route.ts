@@ -13,6 +13,7 @@ const orderRequestSchema = z.object({
   address: addressSchema,
   phone: z.string().trim().max(20).optional().default(""),
   instagram: z.string().trim().max(200).optional().default(""),
+  deliveryMethod: z.enum(["DELIVERY", "PICKUP"]).optional().default("DELIVERY"),
   couponCode: z.string().trim().max(50).nullish(),
   expectedTotal: z.number().int().nonnegative().optional(),
 });
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
       email: session.email ?? "",
       phone,
       instagramUsername,
+      deliveryMethod: parsed.data.deliveryMethod,
       items,
       address: { ...address, phone: address.phone || phone },
       couponCode,

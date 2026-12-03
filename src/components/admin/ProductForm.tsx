@@ -39,11 +39,13 @@ type SizeRow = { size: string; stock: string };
 type ProductFormProps = {
   initialData?: ProductWithRelations;
   categories: Category[];
+  /** Where to go after saving or deleting (the products list, on the page the admin came from). */
+  returnTo?: string;
 };
 
 const inputClass = "w-full p-2 border border-gray-300 rounded-md focus:ring-black focus:border-black";
 
-export default function ProductForm({ initialData, categories }: ProductFormProps) {
+export default function ProductForm({ initialData, categories, returnTo = "/admin/products" }: ProductFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -262,7 +264,7 @@ export default function ProductForm({ initialData, categories }: ProductFormProp
         throw new Error(data.error || "Failed to save product");
       }
 
-      router.push("/admin/products");
+      router.push(returnTo);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
@@ -275,7 +277,7 @@ export default function ProductForm({ initialData, categories }: ProductFormProp
     setLoading(true);
     try {
       await fetch(`/api/admin/products/${initialData.id}`, { method: "DELETE" });
-      router.push("/admin/products");
+      router.push(returnTo);
       router.refresh();
     } catch {
       setError("Failed to delete product");

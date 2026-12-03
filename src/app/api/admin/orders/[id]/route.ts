@@ -55,6 +55,10 @@ export async function PUT(
       return NextResponse.json({ error: "A cancelled order can't be reopened. Ask the customer to place a new order." }, { status: 400 });
     }
 
+    if (existingOrder.deliveryMethod === "PICKUP" && status === "SHIPPED") {
+      return NextResponse.json({ error: "This order is for store pickup, so it can't be shipped. Mark it Delivered once the customer has collected it." }, { status: 400 });
+    }
+
     const updateData: any = { status };
     if (status === "SHIPPED") {
       if (!trackingNumber) {

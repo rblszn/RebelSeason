@@ -1,4 +1,4 @@
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_BASE_FEE, SHIPPING_EXTRA_ITEM_FEE, SHIPPING_MAX_FEE } from "@/lib/pricing";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_BASE_FEE, SHIPPING_EXTRA_ITEM_FEE, SHIPPING_MAX_FEE, UDAIPUR_DELIVERY_FEE } from "@/lib/pricing";
 
 // Business details shown on the Contact and policy pages. Razorpay's website
 // review checks these against the Udyam certificate and the Razorpay account,
@@ -31,5 +31,8 @@ export const siteConfig = {
   shippingBaseFee: SHIPPING_BASE_FEE,
   shippingExtraItemFee: SHIPPING_EXTRA_ITEM_FEE,
   shippingMaxFee: SHIPPING_MAX_FEE,
+  // Udaipur customers: flat delivery fee, or free pickup from the store.
+  udaipurDeliveryFee: UDAIPUR_DELIVERY_FEE,
+  pickupAddress: "1st floor, 100 Feet Rd, opposite Honey Daal Bati, New Shiv Nagar, Sector 3, Azad Nagar, Hiran Magri, Udaipur, Rajasthan 313002",
   jurisdiction: "India",
 };

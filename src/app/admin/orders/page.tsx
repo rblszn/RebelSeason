@@ -152,6 +152,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     {order.channel === "POS" && (
                       <span className="ml-2 rounded-full bg-gray-900 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">Shop</span>
                     )}
+                    {order.channel === "ONLINE" && order.deliveryMethod === "PICKUP" && (
+                      <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-sky-800">Pickup</span>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-6 py-4">
                     <div className="text-sm text-gray-500">

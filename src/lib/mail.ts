@@ -105,6 +105,7 @@ export async function sendOrderConfirmationEmail(to: string, order: any): Promis
     : order.shippingAddress;
 
   const bill = buildBill(order);
+  const pickup = order.deliveryMethod === 'PICKUP';
 
   const itemsHtml = bill.lines.map((line) => {
     const sizeRow = line.variantName
@@ -140,7 +141,7 @@ export async function sendOrderConfirmationEmail(to: string, order: any): Promis
     bill.couponDiscount > 0
       ? summaryRow('Coupon discount' + (bill.couponCode ? ' (' + esc(bill.couponCode) + ')' : '') + ':', '-' + formatINR(bill.couponDiscount), '#16a34a', '#16a34a')
       : '',
-    summaryRow('Shipping:', bill.shipping === 0 ? 'Free' : formatINR(bill.shipping)),
+    summaryRow(pickup ? 'Store pickup:' : 'Shipping:', bill.shipping === 0 ? 'Free' : formatINR(bill.shipping)),
     '<tr>'
       + '<td colspan="2" align="right" style="padding: 12px 0 0; font-size: 16px; font-weight: 700; color: #111111; border-top: 2px solid #111111;">Total:</td>'
       + '<td align="right" style="padding: 12px 0 0; font-size: 16px; font-weight: 700; color: #111111; border-top: 2px solid #111111;">' + formatINR(bill.total) + '</td>'
@@ -185,7 +186,13 @@ export async function sendOrderConfirmationEmail(to: string, order: any): Promis
       </tfoot>
     </table>
 
-    <h3 style="margin: 0 0 16px; font-size: 18px; color: #111111; border-bottom: 2px solid #111111; padding-bottom: 8px;">Shipping Address</h3>
+    ${pickup ? `
+    <h3 style="margin: 0 0 16px; font-size: 18px; color: #111111; border-bottom: 2px solid #111111; padding-bottom: 8px;">Pickup From Our Store</h3>
+    <p style="margin: 0 0 8px; font-size: 14px; color: #444444;">You chose to collect this order yourself. Please pick it up from:</p>
+    <p style="margin: 0 0 8px; font-size: 15px; color: #111111; font-weight: 500;">${esc(siteConfig.pickupAddress)}</p>
+    <p style="margin: 0 0 24px; font-size: 14px; color: #444444;">We will let you know when your order is ready to collect. Store hours: ${esc(siteConfig.supportHours)}.</p>
+    ` : ''}
+    <h3 style="margin: 0 0 16px; font-size: 18px; color: #111111; border-bottom: 2px solid #111111; padding-bottom: 8px;">${pickup ? 'Your Details' : 'Shipping Address'}</h3>
     <p style="margin: 0 0 4px; font-size: 15px; color: #111111; font-weight: 500;">${esc(address.name)}</p>
     <p style="margin: 0 0 4px; font-size: 14px; color: #444444;">${esc(address.street)}</p>
     <p style="margin: 0 0 4px; font-size: 14px; color: #444444;">${esc(address.city)}, ${esc(address.state)} ${esc(address.pincode)}</p>

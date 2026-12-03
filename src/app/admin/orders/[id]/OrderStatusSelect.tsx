@@ -7,9 +7,11 @@ import { OrderStatus } from "@prisma/client";
 export default function OrderStatusSelect({
   orderId,
   initialStatus,
+  deliveryMethod = "DELIVERY",
 }: {
   orderId: string;
   initialStatus: OrderStatus;
+  deliveryMethod?: "DELIVERY" | "PICKUP";
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<OrderStatus>(initialStatus);
@@ -71,7 +73,10 @@ export default function OrderStatusSelect({
           disabled={isUpdating}
           className="block w-40 rounded-md border border-gray-300 py-1.5 pl-3 pr-10 text-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black disabled:opacity-50"
         >
-          {Object.values(OrderStatus).map((s) => (
+          {/* Store-pickup orders are collected, never shipped. */}
+          {Object.values(OrderStatus)
+            .filter((s) => !(deliveryMethod === "PICKUP" && s === "SHIPPED"))
+            .map((s) => (
             <option key={s} value={s}>
               {s}
             </option>

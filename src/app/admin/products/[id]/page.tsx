@@ -6,8 +6,17 @@ import { prisma } from "@/lib/db";
 import { unitsOf, unitProductSelect } from "@/lib/pos/units";
 import { ProductBarcodes } from "@/components/admin/ProductBarcodes";
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
+}) {
   const { id } = await params;
+  // The products list's page and search, so saving returns to the same place.
+  const { from } = await searchParams;
+  const returnTo = from && from.length <= 300 && /^[\w=&%.+:-]+$/.test(from) ? `/admin/products?${from}` : "/admin/products";
   
   const [product, categories] = await Promise.all([
     getProductById(id),
@@ -43,7 +52,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <p className="text-gray-500 mt-1">Update product details for {product.name}.</p>
       </div>
 
-      <ProductForm initialData={product} categories={categories.map(({ id, name, slug, type, parentId }) => ({ id, name, slug, type, parentId }))} />
+      <ProductForm initialData={product} returnTo={returnTo} categories={categories.map(({ id, name, slug, type, parentId }) => ({ id, name, slug, type, parentId }))} />
 
       <div className="mt-8">
         <ProductBarcodes productId={product.id} units={barcodeUnits} />
