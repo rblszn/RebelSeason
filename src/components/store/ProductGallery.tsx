@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Cloudinary already serves resized, optimised images */
 
 import { useRef, useState } from "react";
-import { cldImage } from "@/lib/images";
+import { cldImage, cldSrcSet } from "@/lib/images";
 
 // Main photos sit in a native scroll-snap strip: swipe on phones, thumbnails or
 // dots to jump. No carousel library and no extra JS beyond tracking the index.
@@ -57,7 +57,9 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
           {images.map((img, i) => (
             <div key={img + i} className="relative w-full h-full shrink-0 snap-center overflow-hidden group">
               <img
-                src={cldImage(img, 1200)}
+                src={cldImage(img, 800)}
+                srcSet={cldSrcSet(img, [600, 800, 1200])}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt={hasMany ? `${name} – photo ${i + 1} of ${images.length}` : name}
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}

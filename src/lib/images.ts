@@ -3,7 +3,7 @@
 // bandwidth by ~90%. Derived images are cached by Cloudinary after the first
 // request, so only a handful of widths are used to keep transformation counts low.
 
-export type ImageWidth = 200 | 400 | 800 | 1200;
+export type ImageWidth = 200 | 400 | 600 | 800 | 1200;
 
 const UPLOAD_SEGMENT = /\/(image|video)\/upload\//;
 
@@ -20,9 +20,23 @@ export function cldImage(url: string | null | undefined, width: ImageWidth): str
   return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${width}/`);
 }
 
+/**
+ * `srcset` for a Cloudinary image so each device downloads the smallest width that
+ * still looks sharp (a phone gets ~half the bytes of a desktop). Undefined for
+ * non-Cloudinary URLs, where the plain `src` is used.
+ */
+export function cldSrcSet(url: string | null | undefined, widths: ImageWidth[]): string | undefined {
+  if (!url) return undefined;
+  const sets = widths.map((w) => ({ w, src: cldImage(url, w) }));
+  if (sets.every((s) => s.src === url)) return undefined;
+  return sets.map((s) => `${s.src} ${s.w}w`).join(", ");
+}
+
+// Reels and testimonials are shown in tiles at most ~260px wide, and they always
+// play muted, so a small, audio-free rendition is all that is ever needed.
 export function cldVideo(url: string): string {
   if (!url.includes("res.cloudinary.com") || !url.includes("/video/upload/") || hasTransformation(url)) return url;
-  return url.replace("/video/upload/", "/video/upload/q_auto,vc_auto,c_limit,w_720/");
+  return url.replace("/video/upload/", "/video/upload/q_auto:eco,vc_auto,ac_none,c_limit,w_540/");
 }
 
 export function cldVideoPoster(url: string): string {

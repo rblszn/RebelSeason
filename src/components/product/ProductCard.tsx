@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- Cloudinary already serves resized, optimised images */
 import Link from "next/link";
 import type { ProductCardData } from "@/lib/dal/catalog";
-import { cldImage } from "@/lib/images";
+import { cldImage, cldSrcSet } from "@/lib/images";
 import { compareSizes } from "@/lib/catalog-config";
+
+const CARD_SIZES = "(min-width: 1280px) 22vw, (min-width: 640px) 33vw, 50vw";
 
 interface ProductCardProps {
   product: ProductCardData;
@@ -11,9 +13,12 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
-  const primary = cldImage(product.images[0], 800);
+  // Cards are ~190px (phone) to ~450px (desktop) wide: 400w / 800w covers every screen.
+  const primary = cldImage(product.images[0], 400);
+  const primarySet = cldSrcSet(product.images[0], [400, 800]);
   // Second image is only used for the hover swap.
-  const hover = product.images.length > 1 ? cldImage(product.images[1], 800) : null;
+  const hover = product.images.length > 1 ? cldImage(product.images[1], 400) : null;
+  const hoverSet = product.images.length > 1 ? cldSrcSet(product.images[1], [400, 800]) : undefined;
 
   const isOnSale = product.originalPrice && product.originalPrice > product.price;
   const totalStock = product.hasVariants
@@ -36,6 +41,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         {primary && (
           <img
             src={primary}
+            srcSet={primarySet}
+            sizes={CARD_SIZES}
             alt={product.name}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
@@ -45,11 +52,15 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         {hover && (
           <img
             src={hover}
+            srcSet={hoverSet}
+            sizes={CARD_SIZES}
             alt=""
             aria-hidden="true"
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-105"
+            // Hidden on touch screens (no hover there), and a lazy image that is display:none
+            // is never downloaded, so phones skip this second image entirely.
+            className="hidden [@media(hover:hover)]:block absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-in-out opacity-0 group-hover:opacity-100 group-hover:scale-105"
           />
         )}
 

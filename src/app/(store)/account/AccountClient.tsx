@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { OrderWithRelations } from "@/lib/dal/orders";
 import { Address } from "@prisma/client";
 import { paymentIssue } from "@/lib/order-status";
+import { cldImage } from "@/lib/images";
 
 interface AccountClientProps {
   session: { name: string; email: string; phone: string };
@@ -202,7 +203,7 @@ export function AccountClient({ session, orders }: AccountClientProps) {
                         {order.items.map((item) => (
                           <div key={item.id} className="flex-shrink-0 w-16 h-20 bg-secondary rounded-sm overflow-hidden relative border border-border">
                             {item.image ? (
-                              <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                              <img src={cldImage(item.image, 200)} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
                             ) : (
                               <div className="w-full h-full bg-gray-100 flex items-center justify-center text-[10px] text-gray-400">No Img</div>
                             )}

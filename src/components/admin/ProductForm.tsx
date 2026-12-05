@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { cldImage } from "@/lib/images";
 import { Upload, X, Loader2, Trash2, Plus } from "lucide-react";
 import { uploadToCloudinary } from "@/lib/cloudinary-upload";
 import type { ProductWithRelations } from "@/lib/dal/products";
@@ -638,7 +639,7 @@ export default function ProductForm({ initialData, categories, returnTo = "/admi
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
           {formData.images.map((url: string, i: number) => (
             <div key={i} className="relative aspect-[3/4] bg-gray-100 rounded-md overflow-hidden border border-gray-200">
-              <Image src={url} alt={`Product ${i}`} fill className="object-cover" />
+              <Image src={cldImage(url, 200)} alt={`Product ${i}`} fill className="object-cover" />
               <button
                 type="button"
                 onClick={() => removeImage(i)}

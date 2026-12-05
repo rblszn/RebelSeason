@@ -70,7 +70,8 @@ function DropCard({ product, index }: { product: DropProduct; index: number }) {
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+            // Hover-only image: not fetched on touch screens (display:none + lazy).
+            className="hidden [@media(hover:hover)]:block absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
           />
         )}
       </div>

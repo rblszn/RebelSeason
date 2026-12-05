@@ -1,6 +1,7 @@
 "use client";
 
 import { uploadToCloudinary } from "@/lib/cloudinary-upload";
+import { cldImage } from "@/lib/images";
 import { useState } from "react";
 import { Plus, Edit2, Trash2, Upload, Loader2 } from "lucide-react";
 import { CategoryWithRelations } from "@/lib/dal/categories";
@@ -352,7 +353,7 @@ export default function CategoriesClient({
                   {formData.image ? (
                     <div className="relative w-16 h-16 rounded-md overflow-hidden border border-gray-200">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={formData.image} alt="Preview" className="object-cover w-full h-full" />
+                      <img src={cldImage(formData.image, 400)} alt="Preview" className="object-cover w-full h-full" />
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, image: "" })}

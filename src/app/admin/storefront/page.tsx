@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Upload, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { uploadToCloudinary } from "@/lib/cloudinary-upload";
+import { cldImage, cldVideo, cldVideoPoster } from "@/lib/images";
 
 export default function StorefrontSettings() {
   const [loading, setLoading] = useState(true);
@@ -88,9 +89,9 @@ export default function StorefrontSettings() {
       {items.map((url, i) => (
         <div key={i} className="relative border border-gray-200 rounded-md bg-gray-50 aspect-[9/16] overflow-hidden group">
           {url.match(/\.(mp4|webm|ogg)$/i) ? (
-            <video src={url} className="w-full h-full object-cover" autoPlay loop muted playsInline />
+            <video src={cldVideo(url)} poster={cldVideoPoster(url)} className="w-full h-full object-cover" preload="none" controls muted playsInline />
           ) : (
-            <img src={url} className="w-full h-full object-cover" alt="Media" />
+            <img src={cldImage(url, 200)} loading="lazy" className="w-full h-full object-cover" alt="Media" />
           )}
           <button 
             onClick={() => removeMedia(i, type)}
