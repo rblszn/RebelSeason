@@ -3,7 +3,7 @@
 // bandwidth by ~90%. Derived images are cached by Cloudinary after the first
 // request, so only a handful of widths are used to keep transformation counts low.
 
-export type ImageWidth = 200 | 400 | 600 | 800 | 1200;
+export type ImageWidth = 200 | 400 | 600 | 800 | 1200 | 1600;
 
 const UPLOAD_SEGMENT = /\/(image|video)\/upload\//;
 
