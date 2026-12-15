@@ -639,7 +639,7 @@ export default function ProductForm({ initialData, categories, returnTo = "/admi
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
           {formData.images.map((url: string, i: number) => (
             <div key={i} className="relative aspect-[3/4] bg-gray-100 rounded-md overflow-hidden border border-gray-200">
-              <Image src={imageSource(url, 200)} alt={`Product ${i}`} fill className="object-cover" />
+              <Image src={imageSource(url, 200)} alt={`Product ${i}`} fill sizes="200px" className="object-cover" />
               <button
                 type="button"
                 onClick={() => removeImage(i)}
