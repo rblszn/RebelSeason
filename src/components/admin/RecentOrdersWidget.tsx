@@ -108,6 +108,7 @@ export function RecentOrdersWidget({ orders }: RecentOrdersWidgetProps) {
                 const formattedDate = new Date(order.date).toLocaleDateString(
                   "en-IN",
                   {
+                    timeZone: "Asia/Kolkata",
                     day: "numeric",
                     month: "short",
                     year: "numeric",

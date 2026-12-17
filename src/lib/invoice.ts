@@ -54,7 +54,7 @@ export function renderInvoiceHtml(order: InvoiceOrder, options: { autoPrint?: bo
   const address = (typeof order.shippingAddress === "string" ? JSON.parse(order.shippingAddress) : order.shippingAddress) as
     | Record<string, string>
     | null;
-  const date = new Date(order.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" });
+  const date = new Date(order.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", year: "numeric", month: "long", day: "numeric" });
   const hasSale = bill.lines.some((l) => l.onSale);
 
   const rows = bill.lines

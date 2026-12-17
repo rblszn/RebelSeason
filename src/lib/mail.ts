@@ -155,7 +155,7 @@ export async function sendOrderConfirmationEmail(to: string, order: any): Promis
     ? '<p style="margin: 0; font-size: 14px; color: #666666;">Payment Ref: <strong style="color: #111111;">' + esc(order.payment.razorpayPaymentId) + '</strong></p>'
     : '';
 
-  const orderDate = new Date(order.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+  const orderDate = new Date(order.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'long', day: 'numeric' });
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://rebelseason.vercel.app';
 
   const html = wrapHtml(`

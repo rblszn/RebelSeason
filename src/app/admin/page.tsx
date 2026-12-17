@@ -49,6 +49,7 @@ export default async function AdminDashboardPage() {
   }
 
   const currentDate = new Date().toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
     weekday: "long",
     year: "numeric",
     month: "short",

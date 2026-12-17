@@ -1,6 +1,6 @@
 import { getAllCustomers, getCustomersCount } from "@/lib/dal/users";
 import { Pagination } from "@/components/ui/Pagination";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                   </td>
                   <td className="whitespace-nowrap px-6 py-4">
                     <div className="text-sm text-gray-500">
-                      {format(new Date(customer.createdAt), "MMM d, yyyy")}
+                      {formatDate(customer.createdAt)}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-6 py-4">

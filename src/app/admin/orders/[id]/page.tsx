@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Download } from "lucide-react";
 import { buildBill } from "@/lib/bill";
-import { format } from "date-fns";
+import { formatDateTime } from "@/lib/utils";
 import OrderStatusSelect from "./OrderStatusSelect";
 import { paymentIssue } from "@/lib/order-status";
 
@@ -210,7 +210,7 @@ export default async function OrderDetailPage({
               <div>
                 <p className="text-gray-500">Date</p>
                 <p className="font-medium text-gray-900">
-                  {format(new Date(order.createdAt), "MMMM d, yyyy h:mm a")}
+                  {formatDateTime(order.createdAt)}
                 </p>
               </div>
             </div>
